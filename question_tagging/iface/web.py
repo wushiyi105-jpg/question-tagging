@@ -1,4 +1,4 @@
-"""FastAPI entry point for timu."""
+"""FastAPI entry point for question_tagging."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,8 +8,8 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from timu import __version__
-from timu.domain.engine import CaseValidationError, build_draft
+from question_tagging import __version__
+from question_tagging.domain.engine import CaseValidationError, build_draft
 
 app = FastAPI(title="题库标注", version=__version__)
 templates = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))

@@ -20,8 +20,8 @@ The model performs semantic judgement, evidence selection, attribution, routing,
 python -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev]"
-python -m timu intake --input examples/timu-case.json --out draft.json
-uvicorn timu.iface.web:app --reload
+python -m question_tagging intake --input examples/question-tagging-case.json --out draft.json
+uvicorn question_tagging.iface.web:app --reload
 ```
 
 ## Author

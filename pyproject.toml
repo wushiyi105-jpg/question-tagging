@@ -3,7 +3,7 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "timu"
+name = "question_tagging"
 version = "0.1.0"
 description = "题库标注：面向题库运营，非学生"
 readme = "README.md"
@@ -26,10 +26,10 @@ dev = [
 ]
 
 [project.scripts]
-timu = "timu.iface.cli:app"
+question_tagging = "question_tagging.iface.cli:app"
 
 [tool.hatch.build.targets.wheel]
-packages = ["timu"]
+packages = ["question_tagging"]
 
 [tool.ruff]
 line-length = 100
@@ -39,4 +39,4 @@ target-version = "py310"
 select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["timu"]
+known-first-party = ["question_tagging"]

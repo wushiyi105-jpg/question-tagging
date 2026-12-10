@@ -1,4 +1,4 @@
-"""Stage-A contract tests for timu."""
+"""Stage-A contract tests for question_tagging."""
 from __future__ import annotations
 
 import json
@@ -8,12 +8,12 @@ from typing import Any
 from fastapi.testclient import TestClient
 from typer.testing import CliRunner
 
-from timu.domain.engine import CaseValidationError, build_draft, canonical_digest
-from timu.iface.cli import app
-from timu.iface.web import app as web_app
+from question_tagging.domain.engine import CaseValidationError, build_draft, canonical_digest
+from question_tagging.iface.cli import app
+from question_tagging.iface.web import app as web_app
 
 ROOT = Path(__file__).resolve().parents[1]
-SAMPLE_PATH = ROOT / "examples" / "timu-case.json"
+SAMPLE_PATH = ROOT / "examples" / "question-tagging-case.json"
 runner = CliRunner()
 client = TestClient(web_app)
 
@@ -24,7 +24,7 @@ def sample() -> dict[str, Any]:
 
 def test_sample_is_synthetic_and_complete() -> None:
     case = sample()
-    assert case["case_id"] == "timu-synthetic-001"
+    assert case["case_id"] == "question-tagging-synthetic-001"
     assert case["facts"]["synthetic"] is True
     assert case["sources"]
 

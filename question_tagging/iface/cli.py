@@ -1,4 +1,4 @@
-"""Typer command line for timu."""
+"""Typer command line for question_tagging."""
 from __future__ import annotations
 
 import json
@@ -8,8 +8,8 @@ from typing import Annotated
 import typer
 from rich.console import Console
 
-from timu import __version__
-from timu.domain.engine import CaseValidationError, build_draft, load_case
+from question_tagging import __version__
+from question_tagging.domain.engine import CaseValidationError, build_draft, load_case
 
 app = typer.Typer(help="题库标注：面向题库运营，非学生")
 console = Console()
@@ -36,8 +36,8 @@ def intake(
 @app.command()
 def doctor() -> None:
     """Report package and sample availability."""
-    sample = Path(__file__).resolve().parents[2] / "examples" / "timu-case.json"
-    console.print(f"package=timu version={__version__}")
+    sample = Path(__file__).resolve().parents[2] / "examples" / "question-tagging-case.json"
+    console.print(f"package=question_tagging version={__version__}")
     console.print(f"sample={'ok' if sample.exists() else 'missing'} path={sample}")
     if not sample.exists():
         raise typer.Exit(1)

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本仓属于 `next40-20261210`，任务 ID `next40-17-timu-20261210`。
+本仓属于 `next40-20261210`，任务 ID `next40-17-question-tagging-20261210`。
 
 ## 必读
 
@@ -10,8 +10,8 @@
 
 ## 工程入口
 
-- CLI：`python -m timu intake --input examples/timu-case.json`
-- Web：`uvicorn timu.iface.web:app`
+- CLI：`python -m question_tagging intake --input examples/question-tagging-case.json`
+- Web：`uvicorn question_tagging.iface.web:app`
 - 测试：`pytest -q`
 - 静态检查：`ruff check .`
 
