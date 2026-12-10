@@ -1,34 +1,192 @@
 {
   "case_id": "question-tagging-synthetic-001",
   "title": "题库标注",
-  "context": "合成输入，仅用于建仓与契约测试；正式任务须替换为真实授权数据并标注来源版本。",
+  "context": "合成输入，仅用于建仓、契约测试与阶段 B 门禁演示；正式任务须替换为真实授权题库并标注来源版本。",
   "facts": {
     "synthetic": true,
-    "scenario": "合成样例：题库标注；仅用于建仓与契约测试，不代表真实业务记录",
-    "student": {
-      "grade": "示例年级",
-      "subject": "示例学科"
+    "bank": {
+      "name": "合成初中生物题库",
+      "subject": "生物",
+      "grade": "七年级",
+      "paper_type": "单元测试"
     },
-    "question": {
-      "stem": "合成题干",
-      "answer": "合成答案"
-    },
-    "score_history": [
+    "questions": [
       {
-        "date": "2026-11-01",
-        "score": 78
+        "qid": "Q01",
+        "type": "单选",
+        "stem": "下列现象中，属于生物应激性表现的是（  ）",
+        "options": [
+          {"label": "A", "text": "含羞草叶片受触碰后合拢"},
+          {"label": "B", "text": "钟乳石逐年向上生长"},
+          {"label": "C", "text": "机器人按既定程序行走"},
+          {"label": "D", "text": "枯枝落叶被微生物分解"}
+        ],
+        "answer": "A"
+      },
+      {
+        "qid": "Q02",
+        "type": "单选",
+        "stem": "关于细胞的结构，下列说法正确的是（  ）",
+        "options": [
+          {"label": "A", "text": "所有细胞都具有细胞壁"},
+          {"label": "B", "text": "细胞膜能控制物质进出"},
+          {"label": "C", "text": "细胞核位于细胞质之外"},
+          {"label": "D", "text": "液泡只存在于动物细胞中"}
+        ],
+        "answer": "B"
+      },
+      {
+        "qid": "Q03",
+        "type": "多选",
+        "stem": "下列关于光合作用的叙述，正确的有（  ）",
+        "options": [
+          {"label": "A", "text": "该过程需要光照条件"},
+          {"label": "B", "text": "该过程在细胞核中完成"},
+          {"label": "C", "text": "该过程把无机物转变成有机物"},
+          {"label": "D", "text": "该过程消耗氧气并释放二氧化碳"}
+        ],
+        "answer": "AC"
+      },
+      {
+        "qid": "Q04",
+        "type": "单选",
+        "stem": "植物进行呼吸作用的时间是（  ）",
+        "options": [
+          {"label": "A", "text": "只在白天"},
+          {"label": "B", "text": "只在夜间"},
+          {"label": "C", "text": "昼夜都进行"},
+          {"label": "D", "text": "只在强光下"}
+        ],
+        "answer": "C"
+      },
+      {
+        "qid": "Q05",
+        "type": "单选",
+        "stem": "光合作用和呼吸作用之间的关系是（  ）",
+        "options": [
+          {"label": "A", "text": "两者相互依存，共同维持碳氧平衡"},
+          {"label": "B", "text": "两者都只在叶片中进行"},
+          {"label": "C", "text": "两者都需要特殊条件才能发生"},
+          {"label": "D", "text": "两者都产生同一种物质"}
+        ],
+        "answer": "A"
+      },
+      {
+        "qid": "Q06",
+        "type": "单选",
+        "stem": "细胞膜的主要功能是（  ）",
+        "options": [
+          {"label": "A", "text": "控制物质进出"},
+          {"label": "B", "text": "控制物质进出 "},
+          {"label": "C", "text": "储存遗传信息"},
+          {"label": "D", "text": "提供细胞刚性"}
+        ],
+        "answer": "A"
+      },
+      {
+        "qid": "Q07",
+        "type": "单选",
+        "stem": "关于细胞分裂，下列说法正确的是（  ）",
+        "options": [
+          {"label": "A", "text": "分裂使细胞数目增多"},
+          {"label": "B", "text": "分裂过程中细胞核先一分为二"},
+          {"label": "C", "text": "分裂只发生在动物体内"},
+          {"label": "D", "text": "分裂后细胞体积增大"}
+        ],
+        "answer": "AB"
+      },
+      {
+        "qid": "Q08",
+        "type": "单选",
+        "stem": "下列关于细胞生长的叙述，正确的是（  ）",
+        "options": [
+          {"label": "A", "text": "细胞生长使细胞体积增大"},
+          {"label": "B", "text": "细胞生长使细胞数目增多"},
+          {"label": "C", "text": "细胞生长只发生在幼苗期"},
+          {"label": "D", "text": "细胞生长与营养无关"}
+        ],
+        "answer": ""
+      },
+      {
+        "qid": "Q09",
+        "type": "单选",
+        "stem": "为使光合作用实验条件一致，每组应加入的土壤质量为（  ）",
+        "options": [
+          {"label": "A", "text": "10 克"},
+          {"label": "B", "text": "20"},
+          {"label": "C", "text": "30 克"},
+          {"label": "D", "text": "40 克"}
+        ],
+        "answer": "C"
+      },
+      {
+        "qid": "Q10",
+        "type": "单选",
+        "stem": "关于显微镜的使用，下列操作正确的是（  ）",
+        "options": [
+          {"label": "A", "text": "先用低倍镜找到物像，再换高倍镜观察"},
+          {
+            "label": "B",
+            "text": "使用显微镜观察时，应先用低倍镜找到物像，然后转动转换器换用高倍镜，再调节细准焦螺旋使物像清晰，必要时调节光圈和反光镜"
+          },
+          {"label": "C", "text": "转换物镜"},
+          {"label": "D", "text": "对光"}
+        ],
+        "answer": "A"
+      },
+      {
+        "qid": "Q11",
+        "type": "单选",
+        "stem": "下列不属于呼吸作用产物的是（  ）（光合作用产物除外）",
+        "options": [
+          {"label": "A", "text": "二氧化碳"},
+          {"label": "B", "text": "水"},
+          {"label": "C", "text": "能量"},
+          {"label": "D", "text": "氧气"}
+        ],
+        "answer": "D"
+      },
+      {
+        "qid": "Q12",
+        "type": "单选",
+        "stem": "关于关节的结构，下列叙述正确的是（  ）",
+        "options": [
+          {"label": "A", "text": "关节由关节头与关节窝组成"},
+          {"label": "B", "text": "关节囊能分泌滑液减少摩擦"},
+          {"label": "C", "text": "关节软骨属于骨组织"},
+          {"label": "D", "text": "屈肘时肱二头肌舒张"}
+        ],
+        "answer": "B"
+      },
+      {
+        "qid": "Q13",
+        "type": "单选",
+        "stem": "内环境稳态的调节机制是（  ）",
+        "options": [
+          {"label": "A", "text": "神经—体液—免疫调节网络"},
+          {"label": "B", "text": "仅通过激素调节完成"},
+          {"label": "C", "text": "依靠反射弧独立完成"},
+          {"label": "D", "text": "只与细胞内液有关"}
+        ],
+        "answer": "C"
+      },
+      {
+        "qid": "Q14",
+        "type": "单选",
+        "stem": "下列关于酶促反应的叙述正确的是（  ）",
+        "options": [
+          {"label": "A", "text": "温度过高会使酶失活"},
+          {"label": "B", "text": "酶只能在细胞内起作用"},
+          {"label": "C", "text": "酶的本质都是蛋白质"},
+          {"label": "D", "text": "酶促反应不需要适宜的 pH"}
+        ],
+        "answer": "A"
       }
-    ],
-    "curriculum_note": "合成教材版本，正式使用须锁定版本与地区"
+    ]
   },
   "sources": [
-    {
-      "name": "题库标注合成样例",
-      "version": "2026-12-10",
-      "note": "synthetic fixture"
-    }
+    {"name": "合成初中生物标签体系", "version": "2026-12-10", "note": "synthetic taxonomy"},
+    {"name": "合成题库录入规范", "version": "2026-12-10", "note": "synthetic rules"}
   ],
-  "user_preferences": [
-    "待阶段 B 由用户输入补充"
-  ]
+  "user_preferences": ["批注面向题库运营，不做面向学生的讲解"]
 }

@@ -14,9 +14,14 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ["3.10", "3.12"]
+    env:
+      QUESTION_TAGGING_SYNTHETIC_EVIDENCE: evidence/synthetic-http-evidence.json
+      QUESTION_TAGGING_DB: build/question-tagging.sqlite3
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install
@@ -25,8 +30,48 @@ jobs:
           pip install -e ".[dev]"
       - name: Lint
         run: ruff check .
-      - name: Test
+      - name: Compile
+        run: python -m compileall -q question_tagging
+      - name: Tests
         run: pytest -q --junitxml=junit.xml
+      - name: Verify synthetic evidence
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("evidence/synthetic-http-evidence.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          assert data["synthetic"] is True
+          assert data["model_run_status"] == "validated"
+          assert data["http_requests"] == 1
+          assert data["gate_passed"] is True
+          assert data["gate_checks"] == 18
+          counts = data["counts"]
+          assert counts["questions"] == 14
+          assert counts["candidates"] == 19
+          assert counts["mapped_questions"] == 13
+          assert counts["unmapped_questions"] == 1
+          assert counts["ambiguity_flags"] == 7
+          assert counts["scope_flags"] == 3
+          assert counts["flagged_questions"] == 9
+          assert counts["blocking_questions"] == 5
+          assert counts["reminder_questions"] == 4
+          assert counts["tag_coverage_rate"] == 0.9286
+          assert counts["by_issue"] == {
+              "Q-AMB-KEY-MISSING": 1, "Q-AMB-KEY-MULTI": 1, "Q-AMB-NEG-CONFLICT": 1,
+              "Q-AMB-OPTION-DUP": 1, "Q-AMB-OPTION-SHAPE": 3,
+              "Q-SCOPE-EXT": 1, "Q-SCOPE-GRADE": 1, "Q-SCOPE-STAGE": 1,
+          }
+          assert counts["by_difficulty"] == {"基础": 4, "中等": 7, "较难": 3}
+          assert data["questions"] == 14
+          assert data["primary_tags"]["Q05"] == "BIO7-U3-K2"
+          assert data["primary_tags"]["Q14"] == ""
+          assert data["review_id"].startswith("QT-")
+          assert len(data["input_sha256"]) == 64
+          assert len(data["final_sha256"]) == 64
+          assert data["sheet_bytes"] > 2000
+          print("evidence ok", data["final_sha256"])
+          PY
       - name: Upload JUnit
         if: always()
         uses: actions/upload-artifact@v4
@@ -34,3 +79,15 @@ jobs:
           name: junit-${{ matrix.python-version }}
           path: junit.xml
           if-no-files-found: warn
+      - name: Upload synthetic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-evidence-${{ matrix.python-version }}
+          path: evidence/synthetic-http-evidence.json
+          if-no-files-found: warn
+      - name: Doctor
+        run: python -m question_tagging doctor
+      - name: Summary
+        if: always()
+        run: echo "question-tagging matrix ${{ matrix.python-version }} finished"
