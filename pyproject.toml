@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "question_tagging"
-version = "0.2.0"
+version = "0.4.0"
 description = "题库标注：知识点标签选择与歧义/超纲批注"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -11,14 +11,16 @@ from rich.console import Console
 from rich.table import Table
 
 from question_tagging import __version__
-from question_tagging.domain import store
+from question_tagging.domain import ai_settings, store
 from question_tagging.domain.engine import (
     CaseValidationError,
     GateRejected,
+    PlanError,
     apply_edits,
     build_draft,
     confirm_review,
     load_case,
+    run_agent_review,
     run_review,
 )
 from question_tagging.domain.model import ModelError
@@ -28,7 +30,7 @@ console = Console()
 
 
 def default_db() -> Path:
-    return Path(os.environ.get("QUESTION_TAGGING_DB") or "build/question-tagging.sqlite3")
+    return store.db_path()
 
 
 @app.command()
@@ -83,6 +85,41 @@ def run(
     console.print(
         f"题目 {counts['questions']} 道｜候选 {counts['candidates']} 个"
         f"｜需处理 {counts['flagged_questions']} 道"
+        f"｜门禁 {review['gate']['counts']['checks']} 项全过"
+    )
+
+
+@app.command()
+def agent(
+    input_path: Annotated[Path, typer.Option("--input", "-i", exists=True, dir_okay=False)],
+    db: Annotated[Path | None, typer.Option("--db", dir_okay=False)] = None,
+    out: Annotated[Path | None, typer.Option("--out", "-o", dir_okay=False)] = None,
+) -> None:
+    """Run the tool-or-final agent, then gates and persistence."""
+    try:
+        case = load_case(input_path)
+        review = run_agent_review(case)
+    except CaseValidationError as exc:
+        console.print(f"[red]输入无效：{exc}[/red]")
+        raise typer.Exit(2) from exc
+    except (ModelError, GateRejected, PlanError) as exc:
+        console.print(f"[red]模型失败、规划越界或门禁未通过：{exc}[/red]")
+        raise typer.Exit(3) from exc
+    conn = store.connect(db or default_db())
+    try:
+        store.save_review(conn, review)
+    finally:
+        conn.close()
+    if out is not None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(review, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    plan = review["agent_plan"]
+    counts = review["hard_facts"]["counts"]
+    console.print(f"[green]批注 {review['review_id']} 已生成[/green]")
+    console.print(
+        f"题目 {counts['questions']} 道｜候选 {counts['candidates']} 个"
+        f"｜需处理 {counts['flagged_questions']} 道"
+        f"｜{plan['step_count']} 步 {plan['tool_calls']} 工具"
         f"｜门禁 {review['gate']['counts']['checks']} 项全过"
     )
 
@@ -203,6 +240,54 @@ def doctor() -> None:
     console.print(f"model_config={'ok' if configured else 'missing'}")
     if not sample.exists():
         raise typer.Exit(1)
+
+
+@app.command("settings-show")
+def settings_show() -> None:
+    """Show the effective model settings (key masked)."""
+    view = ai_settings.settings_view()
+    table = Table("项", "值")
+    table.add_row("来源", str(view["source"]))
+    table.add_row("地址", str(view["base_url"]))
+    table.add_row("模型", str(view["model"]))
+    table.add_row("密钥", str(view["key_masked"]))
+    table.add_row("更新时间", str(view["updated_at"]))
+    console.print(table)
+
+
+@app.command("settings-set")
+def settings_set(
+    base_url: Annotated[str, typer.Option("--base-url")],
+    model: Annotated[str, typer.Option("--model")],
+    api_key: Annotated[str, typer.Option("--api-key")] = "",
+) -> None:
+    """Save BYOK settings into the local SQLite row."""
+    try:
+        view = ai_settings.save_settings(base_url, model, api_key or None)
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(2) from exc
+    console.print(
+        f"[green]已保存[/green] 模型 {view['model']}｜密钥 {view['key_masked'] or '未设置'}"
+    )
+
+
+@app.command("settings-clear")
+def settings_clear() -> None:
+    """Clear the stored API key."""
+    view = ai_settings.clear_key()
+    console.print(f"[green]已清除密钥[/green] 当前 {view['key_masked'] or '未设置'}")
+
+
+@app.command("settings-probe")
+def settings_probe() -> None:
+    """Probe the configured model with one JSON round-trip."""
+    try:
+        result = ai_settings.probe_saved()
+    except (ModelError, ValueError) as exc:
+        console.print(f"[red]探测失败：{exc}[/red]")
+        raise typer.Exit(3) from exc
+    console.print(f"[green]探测成功[/green] 模型 {result['model']}")
 
 
 if __name__ == "__main__":

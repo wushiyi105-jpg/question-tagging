@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Workbench</div>
+    <h1>把一批题变成可复核的标签单</h1>
+    <p class="muted">载入样例或粘贴题库 JSON；模型会先查候选与问题证据，再输出逐题标签、歧义批注与教研提示。</p>
+  </div>
+  <span class="pill">v{{ version }}</span>
+</div>
+
+<section class="grid workbench">
+  <article class="card">
+    <div class="card-head"><h2>输入题库</h2><span class="pill muted">JSON</span></div>
+    <label class="label" for="case-json">学科、年级与题目列表</label>
+    <textarea id="case-json" spellcheck="false" placeholder="粘贴题库 JSON"></textarea>
+    <div class="inline end">
+      <button id="load-sample" class="button ghost">载入样例</button>
+      <button id="run-agent" class="button primary">查证据并生成标签单</button>
+    </div>
+    <div id="error" class="error hidden"></div>
+  </article>
+
+  <article class="card">
+    <div class="card-head"><h2>生成结果</h2><span id="result-badge" class="pill muted">等待输入</span></div>
+    <div id="review-result" class="result empty">生成后会显示复核编号、规划轨迹与标签单入口。</div>
+    <div id="plan-summary" class="plan"></div>
+  </article>
+</section>
+
+<section class="card" style="margin-top:18px">
+  <div class="card-head"><h2>历史标签单</h2><span class="muted">按创建时间倒序</span></div>
+  <div id="review-list" class="list">暂无复核记录。</div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="/static/workbench.js"></script>{% endblock %}

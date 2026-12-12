@@ -4,8 +4,8 @@
 
 ## 当前阶段
 
-阶段 B 已交付：运行时模型在程序算出的候选知识点池内选定主标签，并逐题写歧义与疑似超纲批注；
-输出经七类门禁 18 项复核后落库，可导出 markdown 批注稿并确认定稿。
+阶段 C 已交付：运行时模型先查只读证据、再在候选池内选定主标签并逐题写歧义与疑似超纲批注；
+输出经七类门禁 18 项复核后落库，可导出 markdown 批注稿并确认定稿。七页可访问界面、BYOK 设置与确认重放已齐备。
 
 ## 核心模型任务
 
@@ -45,6 +45,17 @@
 歧义线索 7 处、疑似超纲 3 处，需处理 9 道（阻断 5 / 提醒 4），标签覆盖率 92.86%，
 难度 4 基础 / 7 中等 / 3 较难；门禁 18 项全过。
 
+## 四能力与证据规划
+
+- 判断：逐题给出主标签、信心、难度与处理结论；必须与程序候选池、问题码与档位一致。
+- 解释：20–160 字理由，引用本题命中词与题号。
+- 生成：为被标记的题写 20–160 字可执行处理建议，为用到的每个主标签写 20–120 字教研提示。
+- 规划：tool-or-final，最多 5 步，final 前必须至少一次成功工具；final 直接走同一套 18 项门禁。
+
+七个只读工具：`tagging_overview`、`question_detail`、`candidate_detail`、`flag_detail`、
+`severity_detail`、`difficulty_detail`、`source_lookup`；每条 observation 带 SHA-256，
+确认时逐工具重算并比对内容与摘要。
+
 ## 快速开始
 
 ```bash
@@ -57,11 +68,16 @@ python -m question_tagging run --input examples/question-tagging-case.json --out
 uvicorn question_tagging.iface.web:app --reload
 ```
 
-- CLI：`intake / run / show / export / revise / confirm / history / doctor`；
+- CLI：`intake / run / agent / show / export / revise / confirm / history / doctor`，
+  以及 `settings-show / settings-set / settings-clear / settings-probe`；
   `revise --tags` 只换标签并重跑门禁，已确认版本不可再改。
-- Web：`GET /`、`POST /intake`、`POST /reviews`、`GET /reviews`、`GET /reviews/{id}`、
+- Web：七页 `/`、`/workbench`、`/detail/{id}`、`/method`、`/assistant`、`/settings`、`/about`；
+  API `POST /intake`、`POST /reviews`、`POST /agent/reviews`、`GET /reviews`、`GET /reviews/{id}`、
   `GET /reviews/{id}/card`、`POST /reviews/{id}/edits`、`POST /reviews/{id}/confirm`、
-  `GET /sample`、`GET /healthz`。
+  `GET /api/settings`、`POST /api/settings`、`POST /api/settings/probe`、
+  `POST /api/settings/clear-key`、`GET /sample`、`GET /healthz`。
+- BYOK：地址、模型与密钥存本机 SQLite 单行表；`QUESTION_TAGGING_SETTINGS_SECRET` 派生密钥，
+  nonce 封印，界面只回末四位掩码；数据库配置优先于环境变量。
 - SQLite 按 `(case_id, input_sha256)` upsert；标签调整会生成新的 `QT-` 复核编号。
 - `python -m question_tagging doctor` 检查包版本、样例与模型配置状态。
 

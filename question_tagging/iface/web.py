@@ -1,8 +1,7 @@
-"""FastAPI entry point for question-tagging."""
+"""FastAPI entry point for question-tagging: API plus seven pages."""
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 from typing import Any
 
@@ -11,26 +10,72 @@ from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.templating import Jinja2Templates
 
 from question_tagging import __version__
-from question_tagging.domain import store
+from question_tagging.domain import ai_settings, store
 from question_tagging.domain.engine import (
     CaseValidationError,
     GateRejected,
+    PlanError,
     apply_edits,
     build_draft,
     confirm_review,
+    run_agent_review,
     run_review,
 )
 from question_tagging.domain.model import ModelError
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLE_PATH = ROOT / "examples" / "question-tagging-case.json"
+TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
 
 app = FastAPI(title="题库标注", version=__version__)
-templates = Jinja2Templates(directory=str(Path(__file__).resolve().parents[1] / "templates"))
+templates = Jinja2Templates(directory=str(TEMPLATES))
 
 
 def db_path() -> Path:
-    return Path(os.environ.get("QUESTION_TAGGING_DB") or "build/question-tagging.sqlite3")
+    return store.db_path()
+
+
+def _page(request: Request, name: str, title: str, **extra: Any) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name=name,
+        context={"title": title, "version": __version__, **extra},
+    )
+
+
+@app.get("/", response_class=HTMLResponse)
+def landing(request: Request) -> HTMLResponse:
+    return _page(request, "landing.html", "题库标注 · 知识点标签与歧义批注")
+
+
+@app.get("/workbench", response_class=HTMLResponse)
+def workbench(request: Request) -> HTMLResponse:
+    return _page(request, "workbench.html", "工作台 · 题库标注")
+
+
+@app.get("/detail/{review_id}", response_class=HTMLResponse)
+def detail_page(request: Request, review_id: str) -> HTMLResponse:
+    return _page(request, "detail.html", "批注详情 · 题库标注", review_id=review_id)
+
+
+@app.get("/method", response_class=HTMLResponse)
+def method(request: Request) -> HTMLResponse:
+    return _page(request, "method.html", "标注方法 · 题库标注")
+
+
+@app.get("/assistant", response_class=HTMLResponse)
+def assistant(request: Request) -> HTMLResponse:
+    return _page(request, "assistant.html", "模型助手 · 题库标注")
+
+
+@app.get("/settings", response_class=HTMLResponse)
+def settings_page(request: Request) -> HTMLResponse:
+    return _page(request, "settings.html", "模型设置 · 题库标注")
+
+
+@app.get("/about", response_class=HTMLResponse)
+def about(request: Request) -> HTMLResponse:
+    return _page(request, "about.html", "可靠性 · 题库标注")
 
 
 def _load(review_id: str) -> dict[str, Any]:
@@ -42,21 +87,6 @@ def _load(review_id: str) -> dict[str, Any]:
     if review is None:
         raise HTTPException(status_code=404, detail="批注不存在")
     return review
-
-
-@app.get("/", response_class=HTMLResponse)
-def index(request: Request) -> HTMLResponse:
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html",
-        context={
-            "title": "题库标注",
-            "difference": "面向题库运营，标注与质检同一条流水线",
-            "model_task": "结合题干解析选择知识点标签并指出歧义或疑似超纲依据",
-            "artifact": "题目标签与歧义批注",
-            "stage": "B · 模型在候选池内选标签，七类门禁复核",
-        },
-    )
 
 
 @app.post("/intake")
@@ -75,6 +105,24 @@ def create_review(case: dict[str, Any]) -> dict[str, Any]:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (ModelError, GateRejected) as exc:
         raise HTTPException(status_code=502, detail=f"模型失败或门禁未通过：{exc}") from exc
+    conn = store.connect(db_path())
+    try:
+        store.save_review(conn, review)
+    finally:
+        conn.close()
+    return review
+
+
+@app.post("/agent/reviews")
+def create_agent_review(case: dict[str, Any]) -> dict[str, Any]:
+    try:
+        review = run_agent_review(case)
+    except CaseValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (ModelError, GateRejected, PlanError) as exc:
+        raise HTTPException(
+            status_code=409, detail=f"模型失败、规划越界或门禁未通过：{exc}"
+        ) from exc
     conn = store.connect(db_path())
     try:
         store.save_review(conn, review)
@@ -122,7 +170,7 @@ def confirm(review_id: str) -> dict[str, Any]:
     review = _load(review_id)
     try:
         confirmed = confirm_review(review)
-    except ValueError as exc:
+    except (ValueError, PlanError) as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     conn = store.connect(db_path())
     try:
@@ -135,6 +183,36 @@ def confirm(review_id: str) -> dict[str, Any]:
 @app.get("/sample")
 def sample() -> dict[str, Any]:
     return json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
+
+
+@app.get("/api/settings")
+def get_settings() -> dict[str, Any]:
+    return ai_settings.settings_view()
+
+
+@app.post("/api/settings")
+def save_settings(payload: dict[str, Any]) -> dict[str, Any]:
+    try:
+        return ai_settings.save_settings(
+            str(payload.get("base_url", "")),
+            str(payload.get("model", "")),
+            payload.get("api_key"),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/settings/probe")
+def probe_settings() -> dict[str, Any]:
+    try:
+        return ai_settings.probe_saved()
+    except (ModelError, ValueError) as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@app.post("/api/settings/clear-key")
+def clear_key() -> dict[str, Any]:
+    return ai_settings.clear_key()
 
 
 @app.get("/healthz")

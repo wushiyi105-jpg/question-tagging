@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Method</div>
+    <h1>先由标签体系定候选，再让模型在池内选标签</h1>
+    <p class="muted">这一页回答一个问题：为什么同一道题，换一个模型也不该换掉候选池、问题码、严重度、处理结论和难度档位。</p>
+  </div>
+</div>
+
+<section class="grid two">
+  <article class="card">
+    <h2>硬事实怎么算</h2>
+    <ul class="checklist">
+      <li>归一化题干与选项后，按 10 节点合成标签体系长词优先、不重叠扫描。</li>
+      <li>题干命中计 2 分、选项命中计 1 分；候选按分值降序、编码升序排列。</li>
+      <li>主标签下限为最高分的 70%，高关联下限为 40%；低于下限的候选只能作参考。</li>
+      <li>难度由选项数、题干长度、候选数、数字与线索加权，分基础 / 中等 / 较难三档。</li>
+      <li>五类客观歧义与三类疑似超纲逐题打锚点，锚点格式为“题号:问题码”。</li>
+      <li>阻断题处理结论为“需修改”，仅提醒题结论为“建议复核”。</li>
+    </ul>
+  </article>
+  <article class="card">
+    <h2>模型只拿这些自由度</h2>
+    <ul class="checklist">
+      <li>在候选池内选主标签；候选分不低于下限者才可选，并列时由模型取舍。</li>
+      <li>关联标签必须等于高关联候选去掉主标签后的全部编码，顺序按分值降序。</li>
+      <li>信心只取 高 / 中 / 低；难度只能照抄程序档位。</li>
+      <li>理由 20–160 字，必须引用命中词并写明题号。</li>
+      <li>只能给被程序标记的题写处理建议，问题码与证据锚点必须完全一致。</li>
+    </ul>
+  </article>
+</section>
+
+<section class="card" style="margin-top:18px">
+  <h2>18 项门禁</h2>
+  <div class="gate-grid">
+    <div><b>G1 ×6</b><span>长度、类型、键集、字段枚举</span></div>
+    <div><b>G2 ×3</b><span>逐题覆盖、标记题覆盖、主标签覆盖</span></div>
+    <div><b>G3 ×3</b><span>池内主标签、问题码与结论、难度一致</span></div>
+    <div><b>G4 ×3</b><span>理由回溯命中词、锚点一致、数字限本题</span></div>
+    <div><b>G5 ×1</b><span>建议必须含动作词</span></div>
+    <div><b>G6 ×1</b><span>标签编码必须可解析</span></div>
+    <div><b>G7 ×1</b><span>拦截改答案、删题与跳过审核</span></div>
+    <div><b>PLAN</b><span>final 前至少一次成功工具</span></div>
+  </div>
+</section>
+
+<section class="card" style="margin-top:18px">
+  <h2>为什么不是直接让模型打标</h2>
+  <p>直接让模型打标，它可能给出一个体系里不存在的标签，也可能把“单选多答案”这种阻断问题写成建议复核，或者为了省事建议直接改答案键。这里先把候选、问题码、严重度、结论与难度算死，模型只能在池内选标签并写可执行建议；任何池外编码、错改结论或掩盖缺陷的表述都会让整份标签单被拒绝。</p>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="eyebrow">Question tagging · 先算候选，再选标签</div>
+  <h1>一道题该挂哪个知识点，<br>不该靠模型猜。</h1>
+  <p class="lead">
+    程序按合成标签体系算出每道题的候选知识点、分值、命中词、主标签下限、难度档位，以及客观歧义与疑似超纲线索。
+    模型只在候选池内选主标签，并写教研能执行的歧义处理建议与标注提示。
+  </p>
+  <div class="actions">
+    <a class="button primary" href="/workbench">打开工作台</a>
+    <a class="button ghost" href="/method">看标注规则</a>
+  </div>
+  <div class="stats">
+    <div><strong>7</strong><span>只读证据工具</span></div>
+    <div><strong>5</strong><span>步 tool-or-final 上限</span></div>
+    <div><strong>18</strong><span>项门禁逐条校验</span></div>
+    <div><strong>7</strong><span>页可访问界面</span></div>
+  </div>
+</section>
+
+<section class="grid two">
+  <article class="card accent">
+    <span class="kicker">不是让模型自由打标</span>
+    <h2>候选池与问题码由程序锁死</h2>
+    <p>候选分值、可选范围、高关联标签、问题码、严重度、处理结论与难度档位都由程序算定；模型不能把阻断题判成建议复核，也不能凭空选一个池外标签。写错一个字段，18 项门禁会指出题号。</p>
+  </article>
+  <article class="card">
+    <span class="kicker">不是只给一个标签</span>
+    <h2>产出是一整份批注单</h2>
+    <p>每道题都有主标签、关联标签、信心与理由，被标记的题附处理建议与证据锚点，另按主标签组织教研提示。确认时重放全部工具观测并重跑门禁，防止定稿前被悄悄改标签。</p>
+  </article>
+</section>
+
+<section class="flow">
+  <h2>四步得到可复核的标签单</h2>
+  <div class="step"><b>01</b><div><h3>校验题库并算候选</h3><p>归一化题干与选项，长词优先不重叠扫描，按题干 2 分、选项 1 分算候选与主标签下限。</p></div></div>
+  <div class="step"><b>02</b><div><h3>模型先查证据</h3><p>最多 5 步，每步只查一个只读工具；final 前必须至少成功读一次证据。</p></div></div>
+  <div class="step"><b>03</b><div><h3>18 项门禁复核</h3><p>覆盖键集、逐题覆盖、池内一致、问题码与结论、锚点、数字回溯与掩盖缺陷表述。</p></div></div>
+  <div class="step"><b>04</b><div><h3>确认与导出</h3><p>确认时重放全部工具观测、重跑门禁并校验摘要；批注单可检索、改选标签、导出 Markdown。</p></div></div>
+</section>
+{% endblock %}

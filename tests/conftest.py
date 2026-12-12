@@ -24,12 +24,19 @@ class ModelState:
         self.requests: int = 0
         self.last_body: dict[str, Any] | None = None
         self.base_url: str = ""
+        self.queue: list[str] = []
 
     def answer(self, payload: dict[str, Any] | str) -> None:
         if isinstance(payload, str):
             self.content = payload
         else:
             self.content = json.dumps(payload, ensure_ascii=False)
+
+    def enqueue(self, payload: dict[str, Any] | str) -> None:
+        if isinstance(payload, str):
+            self.queue.append(payload)
+        else:
+            self.queue.append(json.dumps(payload, ensure_ascii=False))
 
     def fail(self, status: int) -> None:
         self.status = status
@@ -48,8 +55,9 @@ def _handler(state: ModelState) -> type[BaseHTTPRequestHandler]:
             state.requests += 1
             if state.delay:
                 time.sleep(state.delay)
+            content = state.queue.pop(0) if state.queue else state.content
             body = json.dumps(
-                {"choices": [{"message": {"content": state.content}}]}, ensure_ascii=False
+                {"choices": [{"message": {"content": content}}]}, ensure_ascii=False
             ).encode("utf-8")
             self.send_response(state.status)
             self.send_header("Content-Type", "application/json")

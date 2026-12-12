@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Model assistant</div>
+    <h1>模型先查候选，再逐题选标签</h1>
+    <p class="muted">规划器每一步只能做一个决定：调用一个只读工具，或当证据足够时输出 final。最多 5 步。</p>
+  </div>
+  <span class="pill">tool-or-final</span>
+</div>
+
+<section class="grid two">
+  <article class="card accent">
+    <h2>七个只读工具</h2>
+    <div class="stack">
+      <div class="action"><b>tagging_overview</b><p>学科、年级、学段、题目/候选/标记计数与问题难度分布。</p></div>
+      <div class="action"><b>question_detail</b><p>按 Q 题号读取题干、答案、选项、候选、标记、数字与难度。</p></div>
+      <div class="action"><b>candidate_detail</b><p>按题号与编码读取分值、命中词、学段年级与是否可选。</p></div>
+      <div class="action"><b>flag_detail</b><p>按锚点读取问题码、严重度、依据、细节与所属题号。</p></div>
+      <div class="action"><b>severity_detail</b><p>按阻断/提醒读取题号、问题码、依据与处理结论。</p></div>
+      <div class="action"><b>difficulty_detail</b><p>按基础/中等/较难读取题号、难度分值与候选数。</p></div>
+      <div class="action"><b>source_lookup</b><p>按 S 序号读取来源名称与版本。</p></div>
+    </div>
+  </article>
+  <article class="card">
+    <h2>一次真实的规划形状</h2>
+    <div class="trace">
+      <ol>
+        <li><b>tagging_overview</b>：先确认题量、候选数与阻断题分布。</li>
+        <li><b>question_detail</b>：核对最需要处理的那道题的候选与锚点。</li>
+        <li><b>candidate_detail</b>：确认并列候选的分值与命中词。</li>
+        <li><b>final</b>：输出逐题标签、歧义批注与教研提示。</li>
+      </ol>
+    </div>
+    <p class="muted" style="margin-top:16px">工具观测都带 SHA-256；确认时逐工具重算，内容或摘要不符就拒绝确认。参数错误会记录失败步骤，但 final 前仍必须至少有一次成功观测。</p>
+  </article>
+</section>
+
+<section class="card" style="margin-top:18px">
+  <h2>模型不能做什么</h2>
+  <ul class="checklist">
+    <li>不能改候选分值、可选范围、问题码、严重度、结论或难度，也不能增删题目。</li>
+    <li>不能跳过 final 前的证据读取，不能凭记忆直接输出标签单。</li>
+    <li>不能建议改答案键、直接删题、标为不考或跳过审核来掩盖问题。</li>
+    <li>不能引用其他题的数字，也不能把池外编码当成候选。</li>
+  </ul>
+</section>
+{% endblock %}
