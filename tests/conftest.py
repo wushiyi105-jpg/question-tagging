@@ -32,11 +32,11 @@ class ModelState:
         else:
             self.content = json.dumps(payload, ensure_ascii=False)
 
-    def enqueue(self, payload: dict[str, Any] | str) -> None:
-        if isinstance(payload, str):
-            self.queue.append(payload)
-        else:
-            self.queue.append(json.dumps(payload, ensure_ascii=False))
+    def enqueue(self, payloads: list[dict[str, Any] | str]) -> None:
+        self.queue = [
+            item if isinstance(item, str) else json.dumps(item, ensure_ascii=False)
+            for item in payloads
+        ]
 
     def fail(self, status: int) -> None:
         self.status = status
