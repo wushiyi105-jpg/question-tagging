@@ -7,6 +7,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from question_tagging import __version__
@@ -26,8 +27,10 @@ from question_tagging.domain.model import ModelError
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLE_PATH = ROOT / "examples" / "question-tagging-case.json"
 TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
+STATIC = Path(__file__).resolve().parents[1] / "static"
 
 app = FastAPI(title="题库标注", version=__version__)
+app.mount("/static", StaticFiles(directory=str(STATIC)), name="static")
 templates = Jinja2Templates(directory=str(TEMPLATES))
 
 
