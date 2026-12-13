@@ -50,4 +50,4 @@ uvicorn question_tagging.iface.web:app --reload
 
 ## Author
 
-shiyi · GitHub @wushiyi105-jpg · 18384198104
+Everett Lancaster · GitHub @wuEverett Lancaster105-jpg · MarioBaber@outlook.com

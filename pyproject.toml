@@ -9,7 +9,7 @@ description = "题库标注：知识点标签选择与歧义/超纲批注"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "shiyi · 18384198104" }]
+authors = [{ name = "Everett Lancaster", email = "MarioBaber@outlook.com" }]
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",

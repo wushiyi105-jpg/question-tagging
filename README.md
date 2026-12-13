@@ -114,4 +114,4 @@ tests/          facts / model / gate / flows / 契约测试
 
 ## 作者
 
-shiyi · GitHub @wushiyi105-jpg · 18384198104
+Everett Lancaster · GitHub @wuEverett Lancaster105-jpg · MarioBaber@outlook.com
