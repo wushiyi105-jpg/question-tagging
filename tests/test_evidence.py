@@ -246,7 +246,7 @@ def test_real_evidence_archive(
     server_c, thread_c = _start_server(state_c)
     try:
         # Base A / B direct model calls, same input, different legal core outputs.
-        for label, output, state in (("a", base_a, server_a), ("b", base_b, server_b)):
+        for label, output, state in (("a", base_a, state_a), ("b", base_b, state_b)):
             state.answer(output)
             review = run_review(sample_case, config=_config(state))
             _write_json(root / f"base-{label}-review.json", review)
