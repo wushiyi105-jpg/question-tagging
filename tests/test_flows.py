@@ -147,6 +147,10 @@ def test_web_surface(monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
     assert "题目标签与歧义批注" in client.get(f"/reviews/{review_id}/card").text
 
     tags = review["model_output"]["tags"]
+    target = next(item for item in tags if item["qid"] == "Q05")
+    target["primary_tag"] = "BIO7-U3-K1"
+    target["secondary_tags"] = ["BIO7-U3-K2"]
+    target["rationale"] = "Q05 题干并列出现光合作用与呼吸作用，按设问重心改挂光合作用作为主标签。"
     edited = client.post(f"/reviews/{review_id}/edits", json={"tags": tags})
     assert edited.status_code == 200, edited.text
     edited_id = edited.json()["review_id"]

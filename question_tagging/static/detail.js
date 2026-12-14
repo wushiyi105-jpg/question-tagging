@@ -87,7 +87,10 @@
     $("digests").innerHTML =
       "<dt>input</dt><dd>" + esc(review.input_sha256) + "</dd>" +
       "<dt>facts</dt><dd>" + esc(review.hard_facts_sha256) + "</dd>" +
-      "<dt>model</dt><dd>" + esc(review.model_output_sha256) + "</dd>" +
+      "<dt>原模型稿</dt><dd>" + esc(review.original_output_sha256 || "—") + "</dd>" +
+      "<dt>当前稿</dt><dd>" + esc(review.model_output_sha256) + "</dd>" +
+      "<dt>编辑终稿</dt><dd>" + esc(review.edited_output_sha256 || "—") + "</dd>" +
+      "<dt>编辑条数</dt><dd>" + esc((review.edit_log || []).length) + "</dd>" +
       "<dt>plan</dt><dd>" + esc(review.plan_sha256 || "—") + "</dd>" +
       "<dt>final</dt><dd>" + esc(review.final_sha256) + "</dd>" +
       "<dt>门禁</dt><dd>" + review.gate.checks.length + " 项全过</dd>";

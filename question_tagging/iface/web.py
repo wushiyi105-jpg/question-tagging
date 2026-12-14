@@ -118,7 +118,6 @@ def create_review(case: dict[str, Any]) -> dict[str, Any]:
 
 @app.post("/agent/reviews")
 def create_agent_review(case: dict[str, Any]) -> dict[str, Any]:
-    ai_settings.apply_env()
     try:
         review = run_agent_review(case)
     except CaseValidationError as exc:
@@ -128,7 +127,7 @@ def create_agent_review(case: dict[str, Any]) -> dict[str, Any]:
     except GateRejected as exc:
         raise HTTPException(
             status_code=409,
-            detail={"message": "模型输出未通过门禁", "failures": exc.report["failures"]},
+            detail={"message": "模型输出未通过门禁", "failures": exc.report["failed"]},
         ) from exc
     except PlanError as exc:
         raise HTTPException(status_code=409, detail=f"规划被拒绝：{exc}") from exc

@@ -92,8 +92,14 @@ def render_sheet(review: dict[str, Any]) -> str:
         lines.append(f"- {source['name']} · {source['version']}")
     lines.append(
         f"- 输入摘要 `{review['input_sha256']}`｜硬事实 `{review['hard_facts_sha256'][:16]}`"
-        f"｜模型输出 `{review['model_output_sha256'][:16]}`"
+        f"｜原模型稿 `{review.get('original_output_sha256', '')[:16]}`"
+        f"｜当前稿 `{review['model_output_sha256'][:16]}`"
+        f"｜final `{review['final_sha256'][:16]}`"
     )
     if review.get("edited"):
-        lines.append("- 本版本含人工对该模型标签的调整，门禁已重跑。")
+        lines.append(
+            f"- 本版本含人工对模型标签的调整（{len(review.get('edit_log') or [])} 条），"
+            f"编辑终稿 `{review.get('edited_output_sha256', '')[:16]}`；"
+            "门禁已从原模型稿重放并重跑。"
+        )
     return "\n".join(lines)

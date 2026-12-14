@@ -140,6 +140,9 @@ def test_seven_pages_and_byok_masking(configured: Any) -> None:
     )
     assert saved.status_code == 200, saved.text
     body = saved.json()
-    assert body["key_masked"] == "••••9999"
+    assert body["saved"]["key_masked"] == "••••9999"
+    assert body["saved"]["has_key"] is True
+    assert body["sources"]["LLM_API_KEY"] == "environment"
+    assert body["key_masked"] == "••••-key"
     assert "sk-9999" not in json.dumps(body, ensure_ascii=False)
     assert client.get("/api/settings").json()["has_key"] is True

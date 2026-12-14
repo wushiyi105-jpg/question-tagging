@@ -10,9 +10,12 @@
   }
 
   function render(view) {
-    $("settings-source").textContent = view.source === "database" ? "本机 SQLite" : "环境变量";
+    const labels = { database: "本机 SQLite", environment: "环境变量", mixed: "混合来源", unset: "未配置" };
+    $("settings-source").textContent = labels[view.source] || view.source || "未知";
     $("settings-updated").textContent = view.updated_at || "";
-    $("v-source").textContent = view.source;
+    $("v-source").textContent = (labels[view.source] || view.source) +
+      (view.sources ? "（" + Object.entries(view.sources)
+        .map(([key, value]) => key.replace("LLM_", "") + "=" + value).join("，") + "）" : "");
     $("v-base").textContent = view.base_url || "（空）";
     $("v-model").textContent = view.model || "（空）";
     $("v-key").textContent = view.key_masked || "（未配置）";

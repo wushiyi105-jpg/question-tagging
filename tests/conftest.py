@@ -23,6 +23,8 @@ class ModelState:
         self.delay: float = 0.0
         self.requests: int = 0
         self.last_body: dict[str, Any] | None = None
+        self.last_headers: dict[str, str] = {}
+        self.authorizations: list[str] = []
         self.base_url: str = ""
         self.queue: list[str] = []
 
@@ -53,6 +55,8 @@ def _handler(state: ModelState) -> type[BaseHTTPRequestHandler]:
             except ValueError:
                 state.last_body = None
             state.requests += 1
+            state.last_headers = {key: value for key, value in self.headers.items()}
+            state.authorizations.append(self.headers.get("Authorization", ""))
             if state.delay:
                 time.sleep(state.delay)
             content = state.queue.pop(0) if state.queue else state.content

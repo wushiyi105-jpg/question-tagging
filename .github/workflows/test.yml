@@ -17,6 +17,7 @@ jobs:
     env:
       QUESTION_TAGGING_SYNTHETIC_EVIDENCE: evidence/synthetic-http-evidence.json
       QUESTION_TAGGING_AGENT_EVIDENCE: evidence/agent-plan-evidence.json
+      QUESTION_TAGGING_TEST_EVIDENCE: evidence/test-evidence
       QUESTION_TAGGING_DB: build/question-tagging.sqlite3
     steps:
       - name: Checkout
@@ -111,6 +112,56 @@ jobs:
         with:
           name: agent-evidence-${{ matrix.python-version }}
           path: evidence/agent-plan-evidence.json
+          if-no-files-found: warn
+      - name: Verify test evidence
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          root = Path("evidence/test-evidence")
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          verification = json.loads(
+              (root / "manifest-verification.json").read_text(encoding="utf-8")
+          )
+          tamper = json.loads((root / "tamper.json").read_text(encoding="utf-8"))
+          agent = json.loads((root / "agent-review.json").read_text(encoding="utf-8"))
+          recovery = json.loads((root / "failure-recovery.json").read_text(encoding="utf-8"))
+          live = json.loads((root / "live-byok.json").read_text(encoding="utf-8"))
+          assert manifest["file_count"] == 15
+          assert len(manifest["files"]) == 15
+          assert manifest["total_bytes"] > 100000
+          assert verification["file_count"] == 15
+          assert verification["mismatches"] == 0
+          assert tamper["detected"] is True and tamper["mismatches"] == 1
+          assert agent["agent_plan"]["step_count"] == 4
+          assert agent["agent_plan"]["tool_calls"] == 3
+          assert recovery["agent_plan"]["step_count"] == 3
+          assert recovery["agent_plan"]["trace"][0]["ok"] is False
+          assert "unknown question" in recovery["agent_plan"]["trace"][0]["error"]
+          assert all(
+              live[key] is True
+              for key in (
+                  "saved_a_uses_key_a",
+                  "saved_b_uses_key_b",
+                  "clear_sends_no_bearer",
+                  "environment_overrides_saved_base",
+                  "environment_key_is_used",
+              )
+          )
+          for item in manifest["files"]:
+              data = (root / item["name"]).read_bytes()
+              assert len(data) == item["bytes"]
+              assert hashlib.sha256(data).hexdigest() == item["sha256"]
+          print("test evidence ok", manifest["file_count"], manifest["total_bytes"])
+          PY
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-evidence-${{ matrix.python-version }}
+          path: evidence/test-evidence
           if-no-files-found: warn
       - name: Doctor
         run: python -m question_tagging doctor

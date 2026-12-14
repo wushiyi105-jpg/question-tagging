@@ -35,7 +35,7 @@
       <dt>密钥</dt><dd id="v-key">—</dd>
       <dt>更新时间</dt><dd id="v-updated">—</dd>
     </dl>
-    <p class="muted" style="margin-top:16px">数据库存在配置时优先于环境变量；没有数据库配置才读 <code>LLM_BASE_URL</code>、<code>LLM_MODEL</code> 与 <code>LLM_API_KEY</code>。保存密钥不会在响应中回显明文。</p>
+    <p class="muted" style="margin-top:16px">每个字段独立解析：非空 <code>LLM_*</code> 环境变量优先，空字段才回退本机 SQLite；清 Key 只删数据库保存值，不删除外部显式环境 Key。保存密钥不会在响应中回显明文。</p>
   </article>
 </section>
 {% endblock %}

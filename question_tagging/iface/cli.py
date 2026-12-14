@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 from typing import Annotated
 
@@ -236,8 +235,9 @@ def doctor() -> None:
     sample = root / "examples" / "question-tagging-case.json"
     console.print(f"package=question_tagging version={__version__}")
     console.print(f"sample={'ok' if sample.exists() else 'missing'} path={sample}")
-    configured = bool(os.environ.get("LLM_BASE_URL")) and bool(os.environ.get("LLM_MODEL"))
-    console.print(f"model_config={'ok' if configured else 'missing'}")
+    view = ai_settings.settings_view()
+    configured = bool(view["base_url"]) and bool(view["model"])
+    console.print(f"model_config={'ok' if configured else 'missing'} source={view['source']}")
     if not sample.exists():
         raise typer.Exit(1)
 
